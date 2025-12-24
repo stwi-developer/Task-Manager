@@ -107,11 +107,14 @@ export function TaskDialog({ open, onOpenChange, taskId }: TaskDialogProps) {
         <Label htmlFor="expectedTime">Expected Time</Label>
         <Input
           id="expectedTime"
-          type="time"
+          type="text"
+          placeholder='HH:MM'
           value={formData.expectedTime}
           onChange={(e) =>
             setFormData(prev => ({ ...prev, expectedTime: e.target.value }))
           }
+          pattern="^[0-2][0-9]:[0-5][0-9]$"
+          title='Enter time as HH:MM'
         />
       </div>    
 
