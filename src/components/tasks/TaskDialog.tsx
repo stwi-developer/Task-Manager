@@ -32,6 +32,7 @@ const defaultFormData = {
   status: 'todo' as TaskStatus,
   priority: 'medium' as TaskPriority,
   project: '',
+  expectedTime: ''
 };
 
 export function TaskDialog({ open, onOpenChange, taskId }: TaskDialogProps) {
@@ -49,6 +50,7 @@ export function TaskDialog({ open, onOpenChange, taskId }: TaskDialogProps) {
         status: existingTask.status,
         priority: existingTask.priority,
         project: existingTask.project,
+        expectedTime: existingTask.expectedTime ?? '', // <--- add this
       });
     } else {
       setFormData(defaultFormData);
@@ -100,6 +102,18 @@ export function TaskDialog({ open, onOpenChange, taskId }: TaskDialogProps) {
               required
             />
           </div>
+
+                <div className="space-y-2">
+        <Label htmlFor="expectedTime">Expected Time</Label>
+        <Input
+          id="expectedTime"
+          type="time"
+          value={formData.expectedTime}
+          onChange={(e) =>
+            setFormData(prev => ({ ...prev, expectedTime: e.target.value }))
+          }
+        />
+      </div>    
 
           <div className="space-y-2">
             <Label htmlFor="description">Description</Label>

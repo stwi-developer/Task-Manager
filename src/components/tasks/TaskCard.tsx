@@ -59,6 +59,12 @@ export function TaskCard({ task, onEdit }: TaskCardProps) {
             <Badge variant="outline" className="shrink-0">
               {task.project}
             </Badge>
+            {task.expectedTime && (
+              <div className='flex items-center gap-1 text-xs text-muted-foreground'>
+                <Clock className='h-3 w-3' />
+                <span>{task.expectedTime}</span>
+              </div>
+            )}
           </div>
           {task.description && (
             <p className="text-sm text-muted-foreground line-clamp-2 mb-3">{task.description}</p>

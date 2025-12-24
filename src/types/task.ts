@@ -9,6 +9,7 @@ export interface Task {
   status: TaskStatus;
   priority: TaskPriority;
   project: string;
+  expectedTime?: string;
   createdAt: Date;
   updatedAt: Date;
 }
