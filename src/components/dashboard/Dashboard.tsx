@@ -5,14 +5,20 @@ import {
   TrendingUp, 
   Calendar,
   Play,
-  BarChart3
+  BarChart3,
+  Users,
+  DollarSign,
+  Activity
 } from 'lucide-react';
 import { useApp } from '@/context/AppContext';
+import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { formatHoursMinutes, getDateString, filterEntriesByDate } from '@/lib/timeUtils';
 import { Link } from 'react-router-dom';
 import { cn } from '@/lib/utils';
+import { AdminOnly } from '@/components/auth/RoleBasedAccess';
 import {
   BarChart,
   Bar,
@@ -25,6 +31,8 @@ import {
 
 export function Dashboard() {
   const { tasks, timeEntries, timerState, startTimer } = useApp();
+  const { getAllUsers } = useAuth();
+  const { user } = useAuth();
 
   // Today's stats
   const today = getDateString(new Date());
@@ -53,6 +61,15 @@ export function Dashboard() {
       hours: Number(hours.toFixed(1)),
     });
   }
+
+  // Admin team stats
+  const allUsers = getAllUsers();
+  const teamStats = {
+    totalUsers: allUsers.length,
+    activeToday: new Set(todayEntries.map(e => e.userId)).size,
+    totalTeamHours: weekEntries.reduce((sum, e) => sum + e.duration, 0) / 3600,
+    avgHoursPerUser: allUsers.length > 0 ? (weekEntries.reduce((sum, e) => sum + e.duration, 0) / 3600) / allUsers.length : 0,
+  };
 
   // Recent tasks
   const recentTasks = [...tasks]
