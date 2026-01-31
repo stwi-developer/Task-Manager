@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { Task, TimeEntry, TimerState, TaskStatus } from '@/types/task';
 import { generateId, getDateString } from '@/lib/timeUtils';
+import { useAuth } from '@/context/AuthContext';
 
 interface AppContextType {
   // Tasks
@@ -80,14 +81,15 @@ const sampleTasks: Task[] = [
 
 const today = getDateString(new Date());
 const sampleTimeEntries: TimeEntry[] = [
-  { id: 't1', taskId: '1', taskTitle: 'Daily task add', project: 'STWI', startTime: new Date(), endTime: new Date(), duration: 600, billable: true, date: today },
-  { id: 't2', taskId: '2', taskTitle: 'Trewellness mail done regarding campaign', project: 'Tre wellness', startTime: new Date(), endTime: new Date(), duration: 660, billable: true, date: today },
-  { id: 't3', taskId: '3', taskTitle: 'Warex email', project: 'STWI', startTime: new Date(), endTime: new Date(), duration: 960, billable: true, date: today },
-  { id: 't4', taskId: '4', taskTitle: 'Call with tarla mam - 2', project: 'STWI', startTime: new Date(), endTime: new Date(), duration: 900, billable: true, date: today },
-  { id: 't5', taskId: '5', taskTitle: 'Wordpress Work', project: 'STWI', startTime: new Date(), endTime: new Date(), duration: 6480, billable: true, date: today },
+  { id: 't1', taskId: '1', taskTitle: 'Daily task add', project: 'STWI', userId: 'emp-1', startTime: new Date(), endTime: new Date(), duration: 600, billable: true, date: today },
+  { id: 't2', taskId: '2', taskTitle: 'Trewellness mail done regarding campaign', project: 'Tre wellness', userId: 'emp-1', startTime: new Date(), endTime: new Date(), duration: 660, billable: true, date: today },
+  { id: 't3', taskId: '3', taskTitle: 'Warex email', project: 'STWI', userId: 'emp-2', startTime: new Date(), endTime: new Date(), duration: 960, billable: true, date: today },
+  { id: 't4', taskId: '4', taskTitle: 'Call with tarla mam - 2', project: 'STWI', userId: 'emp-2', startTime: new Date(), endTime: new Date(), duration: 900, billable: true, date: today },
+  { id: 't5', taskId: '5', taskTitle: 'Wordpress Work', project: 'STWI', userId: 'emp-1', startTime: new Date(), endTime: new Date(), duration: 6480, billable: true, date: today },
 ];
 
 export function AppProvider({ children }: { children: ReactNode }) {
+  const { user } = useAuth();
   const [tasks, setTasks] = useState<Task[]>(sampleTasks);
   const [timeEntries, setTimeEntries] = useState<TimeEntry[]>(sampleTimeEntries);
   const [timerState, setTimerState] = useState<TimerState>({
@@ -98,6 +100,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
     startTime: null,
     elapsedSeconds: 0,
   });
+
+  // Filter data based on user role
+  const getFilteredTasks = useCallback(() => {
+    if (!user) return [];
+    if (user.role === 'admin') return tasks;
+    return tasks.filter(task => task.assignedTo === user.id || !task.assignedTo);
+  }, [tasks, user]);
+
+  const getFilteredTimeEntries = useCallback(() => {
+    if (!user) return [];
+    if (user.role === 'admin') return timeEntries;
+    return timeEntries.filter(entry => entry.userId === user.id);
+  }, [timeEntries, user]);
 
   // Timer tick
   useEffect(() => {
@@ -174,6 +189,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         taskId: timerState.currentTaskId,
         taskTitle: timerState.currentTaskTitle || '',
         project: timerState.currentProject || '',
+        userId: user?.id || 'unknown',
         startTime: timerState.startTime,
         endTime,
         duration,
@@ -205,12 +221,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   return (
     <AppContext.Provider value={{
-      tasks,
+      tasks: getFilteredTasks(),
       addTask,
       updateTask,
       deleteTask,
       updateTaskStatus,
-      timeEntries,
+      timeEntries: getFilteredTimeEntries(),
       addTimeEntry,
       deleteTimeEntry,
       timerState,
